@@ -63,13 +63,22 @@ def visualize_word_embeddings(df):
     plt.grid()
     plt.show()
 
-def visualize_word_embeddings_3d(df):
+def visualize_word_embeddings_3d(df, draw_vectors=False):
     fig = plt.figure(figsize=(12, 8))
     ax = fig.add_subplot(111, projection='3d')
     ax.scatter(df['x'], df['y'], df['z'], alpha=0.7)
 
     for i, word in enumerate(df.index):
         ax.text(df['x'][i], df['y'][i], df['z'][i], word, fontsize=9)
+
+    if draw_vectors:
+        # Візуалізація векторів, що формують площину
+        vec1 = df.iloc[0].values
+        vec2 = df.iloc[1].values
+        vec3 = df.iloc[2].values
+        ax.quiver(0, 0, 0, vec1[0], vec1[1], vec1[2], color='red', arrow_length_ratio=0.1, label=df.index[0])
+        ax.quiver(0, 0, 0, vec2[0], vec2[1], vec2[2], color='blue', arrow_length_ratio=0.1, label=df.index[1])
+        ax.quiver(0, 0, 0, vec3[0], vec3[1], vec3[2], color='green', arrow_length_ratio=0.1, label=df.index[2])
 
     ax.set_title("3D Visualization of Word Embeddings")
     ax.set_xlabel("PCA Component 1")
@@ -116,8 +125,9 @@ if __name__ == "__main__":
     nearest_new_word2, nearest_new_vector2 = find_nearest_word_by_vector(new_vector2, words_pca)
     print("Найближче слово для нового вектора 2:", nearest_new_word2)
     df_new2 = pd.DataFrame([France_vector.flatten(), Ukraine_vector.flatten(), new_vector2.flatten(), nearest_new_vector2.flatten()], columns=["x", "y", "z"], index=["France", "Ukraine", "New Vector 2", nearest_new_word2])
+    print(df_new2)
     visualize_word_embeddings(df_new2)
-    visualize_word_embeddings_3d(df_new2)
+    visualize_word_embeddings_3d(df_new2, draw_vectors=True)
 
     France_Ukraine_angle = get_vectors_angle(France_vector, Ukraine_vector)
     print(f"Кут між векторами Франції та України: {France_Ukraine_angle:0.2f} градусів")
